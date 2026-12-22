@@ -1,6 +1,7 @@
 'use client'
 
-import { useActionState, useEffect, useState } from 'react'
+import { CircleAlert } from 'lucide-react'
+import { startTransition, useActionState, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { sendContact, type ContactState } from '@/lib/contact-action'
@@ -11,12 +12,22 @@ type Labels = {
   topics: Record<'sponsorship' | 'collaboration' | 'join' | 'other', string>
 }
 
-const field = 'w-full border-0 border-b border-line-strong bg-transparent py-3 text-lg text-foreground placeholder:text-muted/70 transition-colors hover:border-white/70 focus:border-white focus:outline-none focus-visible:outline-none'
+const field = 'w-full border-0 border-b border-line-strong bg-transparent py-3 text-lg text-foreground placeholder:text-muted/70 transition-colors hover:border-white/70 focus:border-white focus:outline-none focus-visible:outline-none aria-invalid:border-b-2 aria-invalid:border-white'
+
+const FieldError = ({ id, children }: { id: string; children: string }) => (
+  <p id={id} className="flex items-center gap-2 text-sm text-white">
+    <CircleAlert aria-hidden className="size-4 shrink-0" />
+    {children}
+  </p>
+)
 
 export function ContactForm({ locale, labels }: { locale: string; labels: Labels }) {
   const [state, action, pending] = useActionState<ContactState, FormData>(sendContact, { status: 'idle' })
   const [ts, setTs] = useState('')
   useEffect(() => setTs(String(Date.now())), [])
+  const form = useRef<HTMLFormElement>(null)
+  // take the visitor to the first field that needs fixing
+  useEffect(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), [state])
 
   if (state.status === 'ok') {
     return (
@@ -29,7 +40,18 @@ export function ContactForm({ locale, labels }: { locale: string; labels: Labels
   const err = state.status === 'error' ? state.fields : undefined
 
   return (
-    <form action={action} noValidate className="flex flex-col gap-8">
+    <form
+      ref={form}
+      action={action}
+      // React empties a form after its action runs, errors included; submitting by hand keeps what was typed
+      onSubmit={(e) => {
+        e.preventDefault()
+        const data = new FormData(e.currentTarget)
+        startTransition(() => action(data))
+      }}
+      noValidate
+      className="flex flex-col gap-8"
+    >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="ts" value={ts} />
       {/* honeypot: real visitors never see or fill this */}
@@ -41,14 +63,14 @@ export function ContactForm({ locale, labels }: { locale: string; labels: Labels
         <label htmlFor="cf-name" className="mono">{labels.name}</label>
         <input id="cf-name" name="name" type="text" autoComplete="name" required maxLength={100} className={field}
           aria-invalid={Boolean(err?.name)} aria-describedby={err?.name ? 'cf-name-err' : undefined} />
-        {err?.name && <p id="cf-name-err" className="text-sm text-white">{err.name}</p>}
+        {err?.name && <FieldError id="cf-name-err">{err.name}</FieldError>}
       </div>
 
       <div className="flex flex-col gap-2">
         <label htmlFor="cf-email" className="mono">{labels.email}</label>
         <input id="cf-email" name="email" type="email" autoComplete="email" required maxLength={200} className={field}
           aria-invalid={Boolean(err?.email)} aria-describedby={err?.email ? 'cf-email-err' : undefined} />
-        {err?.email && <p id="cf-email-err" className="text-sm text-white">{err.email}</p>}
+        {err?.email && <FieldError id="cf-email-err">{err.email}</FieldError>}
       </div>
 
       <fieldset className="flex flex-col gap-3">
@@ -69,7 +91,7 @@ export function ContactForm({ locale, labels }: { locale: string; labels: Labels
         <label htmlFor="cf-message" className="mono">{labels.message}</label>
         <textarea id="cf-message" name="message" rows={5} required maxLength={4000} className={`${field} resize-y`}
           aria-invalid={Boolean(err?.message)} aria-describedby={err?.message ? 'cf-message-err' : undefined} />
-        {err?.message && <p id="cf-message-err" className="text-sm text-white">{err.message}</p>}
+        {err?.message && <FieldError id="cf-message-err">{err.message}</FieldError>}
       </div>
 
       <div className="flex flex-wrap items-center gap-4">

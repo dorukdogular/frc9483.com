@@ -24,7 +24,9 @@
 }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; }
+  /* dark scrollbars, caret and native controls on the black page */
+  html { -webkit-text-size-adjust: 100%; color-scheme: dark; }
+  ::selection { background: #ebeff9; color: #000; }
   body { @apply bg-background font-sans text-foreground antialiased; }
   img { @apply block max-w-full; }
   :focus-visible { outline: 2px solid #ebeff9; outline-offset: 4px; }
@@ -61,9 +63,10 @@
   /* Text links: underline grows from the left */
   .link-u { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.2s; }
   .link-u:hover, .link-u:focus-visible { background-size: 100% 1px; }
-  /* Robot cards: 1 column on mobile, --robot-cols side by side from md up (max 5; 6+ robots go back to 3+3) */
+  /* Robot cards: 1 column on mobile, up to --robot-cols side by side from md up (max 5; 6+ robots go back to 3+3);
+     a card never gets narrower than 240px, so tablets wrap instead of scrolling sideways */
   .robot-grid { @apply grid grid-cols-1 gap-x-10; }
-  @media (min-width: 768px) { .robot-grid { grid-template-columns: repeat(var(--robot-cols, 3), minmax(min(300px, 100%), 1fr)); } }
+  @media (min-width: 768px) { .robot-grid { grid-template-columns: repeat(auto-fill, minmax(max(240px, calc((100% - (var(--robot-cols, 3) - 1) * 40px) / var(--robot-cols, 3))), 1fr)); } }
 }
 
 @media (prefers-reduced-motion: reduce) {
