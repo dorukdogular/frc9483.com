@@ -35,7 +35,7 @@ export default async function SponsorsPage({ params }: { params: Promise<{ local
         <section className="wrap sec flex flex-wrap items-baseline justify-between gap-5">
           <h2 className="h2">{d.sponsorCta}</h2>
           <div className="flex flex-wrap items-baseline gap-6">
-            {s.email && <a href={`mailto:${s.email}`} className="mono underline decoration-line-strong underline-offset-4 transition-colors hover:text-white hover:decoration-white">{s.email}</a>}
+            {s.email && <a href={`mailto:${s.email}`} className="mono inline-flex min-h-11 items-center underline decoration-line-strong underline-offset-4 transition-colors hover:text-white hover:decoration-white">{s.email}</a>}
             <Link href={`/${l}/contact`} className={buttonVariants()}>{d.writeUs}</Link>
           </div>
         </section>

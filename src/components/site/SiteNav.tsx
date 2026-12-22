@@ -15,7 +15,7 @@ export async function SiteNav({ locale }: { locale: Locale }) {
     <header className="relative">
       <div className="wrap flex items-center justify-between gap-3 py-4 sm:gap-6">
         {/* wordmark instead of a bitmap logo: always sharp, same white as the old logo */}
-        <Link href={`/${locale}`} aria-label="Overcharge 9483" className="wordmark text-[clamp(32px,9vw,40px)] sm:text-[clamp(40px,5vw,56px)] leading-none text-white transition-opacity hover:opacity-80">
+        <Link href={`/${locale}`} aria-label="Overcharge 9483" className="wordmark inline-flex min-h-11 items-center text-[clamp(32px,9vw,40px)] sm:text-[clamp(40px,5vw,56px)] leading-none text-white transition-opacity hover:opacity-80">
           9483
         </Link>
         <nav aria-label="Main" className="hidden flex-wrap items-center justify-end gap-x-7 xl:flex">

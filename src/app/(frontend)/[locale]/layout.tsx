@@ -1,7 +1,7 @@
 import { Anta } from 'next/font/google'
 import localFont from 'next/font/local'
 import { notFound } from 'next/navigation'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { Analytics } from '@vercel/analytics/next'
@@ -18,6 +18,8 @@ import '../globals.css'
 const anta = Anta({ subsets: ['latin', 'latin-ext'], weight: '400', variable: '--font-anta' })
 /* Wordmark: A4 SPEED Bold from the design system (a free-for-personal-use font; the team holds/arranges the commercial license). */
 const a4speed = localFont({ src: '../../../fonts/A4SPEED-Bold.ttf', weight: '700', variable: '--font-a4speed' })
+
+export const viewport: Viewport = { themeColor: '#000000' }
 
 export const generateStaticParams = () => locales.map((locale) => ({ locale }))
 
@@ -54,11 +56,11 @@ export default async function LocaleLayout({
   }
   return (
     <html lang={locale} className={`${anta.variable} ${a4speed.variable}`}>
-      <body>
+      <body className="flex min-h-dvh flex-col">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
         <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:px-4 focus:py-3 focus:text-black">{d.skipToContent}</a>
         <SiteNav locale={locale} />
-        <main id="content">{children}</main>
+        <main id="content" className="grow">{children}</main>
         <SiteFooter locale={locale} />
         <SpeedInsights />
         <Analytics />
