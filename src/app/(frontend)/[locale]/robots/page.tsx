@@ -40,7 +40,7 @@ export default async function RobotsPage({ params }: { params: Promise<{ locale:
             <h2 className="sec-title mb-10">{d.offSeasonRobots}</h2>
           </section>
           <section className="robot-grid wrap gap-y-16 pb-36" style={{ '--robot-cols': offCols } as React.CSSProperties}>
-            {offSeason.map((r) => card(r, offSeason.length === 1 ? 'md:col-start-2' : ''))}
+            {offSeason.map((r) => card(r, offSeason.length === 1 ? 'lg:col-start-2' : ''))}
           </section>
         </>
       )}

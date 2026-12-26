@@ -22,7 +22,7 @@ export default async function ShopPage({ params }: { params: Promise<{ locale: s
       <PageHeading>{pg.heading}</PageHeading>
       <section className="wrap flex flex-col items-start gap-8 pb-36">
         {/* no products = the shop is closed (like the blog without posts) */}
-          // one square card per product, fixed width: a single product never stretches into a bar. w-full: the section is flex-col items-start, so without it the grid shrinks to one column
+        {/* one square card per product, fixed width: a single product never stretches into a bar. w-full: the section is flex-col items-start, so without it the grid shrinks to one column */}
           <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(240px,100%),300px))] gap-6 md:gap-8">
             {items.map((p) => (
               // each product is its own bordered card: image on top, name and stock underneath, so it is clear which text belongs to which product
@@ -40,7 +40,7 @@ export default async function ShopPage({ params }: { params: Promise<{ locale: s
             ))}
           </ul>
 
-        <Link href={`/${l}/contact`} className="mono underline decoration-line-strong underline-offset-4 hover:text-white">{d.orderNote}</Link>
+        <Link href={`/${l}/contact`} className="mono inline-flex min-h-11 items-center underline decoration-line-strong underline-offset-4 hover:text-white">{d.orderNote}</Link>
       </section>
     </>
   )

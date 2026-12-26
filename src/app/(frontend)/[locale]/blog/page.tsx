@@ -26,7 +26,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
           <Link key={p.id} href={`/${l}/blog/${p.slug}`} className="row md:grid-cols-[200px_1fr]">
             <time dateTime={p.date} className="mono">{formatDate(p.date, l)}</time>
             <div className="flex flex-col gap-2">
-              <h3 className="h2">{p.title}</h3>
+              <h2 className="h2">{p.title}</h2>
               {p.excerpt && <p className="max-w-[640px] text-lg text-soft">{p.excerpt}</p>}
             </div>
           </Link>

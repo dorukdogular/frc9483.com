@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 import { PageHeading } from '@/components/site/PageHeading'
 import { buttonVariants } from '@/components/ui/button'
 import { isLocale } from '@/i18n/config'
@@ -33,7 +35,10 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           </>
         ) : (
           // closed or no form: never show "fill the form" copy without the button
-          <p className="h2 max-w-[720px] text-soft">{d.joinClosed}</p>
+          <>
+            <p className="h2 max-w-[720px] text-soft">{d.joinClosed}</p>
+            <Link href={`/${l}/contact`} className={buttonVariants()}>{d.writeUs}</Link>
+          </>
         )}
       </section>
     </>

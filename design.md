@@ -69,7 +69,7 @@ Anta tek ağırlıklı (400): başlıklarda kalın görünüm için `font-bold` 
 | `.h2` | `clamp(26px, 2.8vw, 40px)`, `leading-[1.1]`, `--font-display` (Anta) | Bölüm başlığı, sponsor adı wordmark'ı |
 | `.mono` | `text-sm leading-snug text-muted` (Barlow) | Etiket, alt bilgi, tarih (aslında monospace değil; ad tarihsel) |
 | `.prose-site` | `text-lg leading-relaxed text-soft`, `max-w-[820px]` (Barlow) | Payload zengin metni (blog, özel sayfalar) |
-| Footer başlığı | `clamp(40px, 10vw, 160px)`, `leading-[0.9]`, `tracking-[-0.01em]`, `--font-display` (Anta) | `SiteFooter` |
+| Footer başlığı | `clamp(32px, 10vw, 160px)`, `leading-[0.9]`, `tracking-[-0.01em]`, `--font-display` (Anta) | `SiteFooter` |
 | Nav bağlantısı | `text-sm tracking-[0.04em] text-soft` (Barlow) | `SiteNav` |
 
 `.prose-site` başlıkları: `h1 clamp(32px,4vw,56px)`, `h2 clamp(26px,2.8vw,40px)`, `h3 text-2xl`, `h4 text-xl`; hepsi `text-white leading-tight` ve `--font-display` (Anta).
@@ -126,7 +126,7 @@ Kartın tamamı tek link; "İncele" hapı yalnızca görsel ipucu. Robot adları
 `wrap flex justify-between py-4`, `9483` yazı logosu, bağlantılar `min-h-11 text-sm tracking-[0.04em] text-soft hover:text-white`; açık sayfa `aria-current` ile beyaz + alt çizgili; "Katıl" düğmesi masaüstünde her sayfanın başlığında (aynı yerde, menü kaymasın), ayrıca hero'da, mobil menüde ve footer'da. Başvuru formu kapanınca `/join` düğme yerine kapalı notunu gösterir; `xl` altında `MobileMenu` (`menu-in` animasyonu). "Katıl" düğmesi `size=sm`. Dil seçici `LocaleSwitch`.
 
 ### Footer — `SiteFooter`
-`.rule pt-20 pb-10`, dev başlık (`clamp 40–160px`), iki sütun bağlantı listesi (`gap-3.5`, `text-soft hover:text-white`), dış bağlantılara `sr-only` "yeni sekme" notu.
+`.rule pt-20 pb-10`, dev başlık (`clamp 32–160px`), iki sütun bağlantı listesi (`gap-3.5`, `text-soft hover:text-white`), dış bağlantılara `sr-only` "yeni sekme" notu.
 
 ### Sponsor kutusu — `SponsorTile`
 `h-[120px] border border-line p-5`, logo `Pic contain` (beyaz-şeffaf PNG), logo yoksa `.h2` boyutunda wordmark; yasal ad `sr-only`. Sunum kuralı: tüm logolar eşit yükseklik, aralarda `space-40`, orijinal oran, kırpma/renk değiştirme yok.

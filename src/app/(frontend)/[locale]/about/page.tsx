@@ -37,7 +37,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       </section>}
       {pg.show('aboutRankings') && <section className="wrap pb-[120px]">
         <h2 className="sec-title mb-8">{d.rankings}</h2>
-        {a.rankings?.map((r) => (
+        {[...(a.rankings ?? [])].sort((x, y) => String(y.year).localeCompare(String(x.year))).map((r) => (
           <div key={r.id} className="row md:grid-cols-[140px_1fr_1fr]"><span className="mono">{r.year}</span><h3 className="h2">{r.title}</h3><span className="mono md:justify-self-end">{r.result}</span></div>
         ))}
       </section>}
@@ -48,7 +48,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       )}
       {pg.show('aboutTeams') && <section className="rule wrap sec">
         <h2 className="sec-title mb-8">{d.teams}</h2>
-        {a.teams?.map((x, i) => (
+        {a.teams?.map((x) => (
           <div key={x.id} className="row"><h3 className="h2">{x.name}</h3></div>
         ))}
       </section>}
