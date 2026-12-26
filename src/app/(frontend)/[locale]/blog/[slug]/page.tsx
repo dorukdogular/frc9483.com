@@ -2,14 +2,15 @@ import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { breadcrumbs, JsonLd } from '@/components/site/JsonLd'
 import { Pic } from '@/components/site/Pic'
 import { RichBody } from '@/components/site/RichBody'
 import { buttonVariants } from '@/components/ui/button'
 import { isLocale, locales } from '@/i18n/config'
 import { formatDate } from '@/lib/format'
 import { getPage, global, list } from '@/lib/payload'
+import { postSeo } from '@/lib/auto-seo'
 import { abs, buildMetadata, SITE_URL } from '@/lib/seo'
-import { lexicalText, snippet } from '@/lib/text'
 
 type Props = { params: Promise<{ locale: string; slug: string }> }
 
@@ -19,12 +20,13 @@ async function load(locale: string, slug: string) {
   if (!p) return null
   // Everything search engines and link previews need is derived from the post itself;
   // the optional SEO fields in the admin only override it.
+  const auto = postSeo(p)
   return {
     locale,
     p,
-    title: p.seo?.title || p.title,
-    description: p.seo?.description || p.excerpt || snippet(lexicalText(p.content)),
-    image: p.seo?.image || p.cover,
+    title: p.seo?.title || auto.title,
+    description: p.seo?.description || auto.description,
+    image: p.seo?.image || auto.image,
   }
 }
 
@@ -73,19 +75,11 @@ export default async function PostPage({ params }: Props) {
       author: { '@type': 'Organization', name: s.siteName, url: `${SITE_URL}/${l}` },
       publisher: { '@type': 'Organization', name: s.siteName, url: `${SITE_URL}/${l}` },
     },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: s.siteName, item: `${SITE_URL}/${l}` },
-        { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}/${l}/blog` },
-        { '@type': 'ListItem', position: 3, name: p.title, item: url },
-      ],
-    },
+    breadcrumbs([[s.siteName, `/${l}`], ['Blog', `/${l}/blog`], [p.title, `/${l}/blog/${slug}`]]),
   ]
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <JsonLd data={jsonLd} />
       <div className="wrap">
         <div className="mx-auto max-w-[820px]">
           <header className="flex flex-col gap-5 pt-12 pb-10 md:pt-16">

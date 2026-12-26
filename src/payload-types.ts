@@ -67,15 +67,15 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
-    media: Media;
     pages: Page;
     robots: Robot;
     sponsors: Sponsor;
     posts: Post;
     products: Product;
     'gallery-images': GalleryImage;
+    media: Media;
     'contact-messages': ContactMessage;
+    users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -83,15 +83,15 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     robots: RobotsSelect<false> | RobotsSelect<true>;
     sponsors: SponsorsSelect<false> | SponsorsSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     'gallery-images': GalleryImagesSelect<false> | GalleryImagesSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
     'contact-messages': ContactMessagesSelect<false> | ContactMessagesSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -102,20 +102,20 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('tr' | 'en') | ('tr' | 'en')[];
   globals: {
-    'site-settings': SiteSetting;
-    'ui-text': UiText;
     home: Home;
     about: About;
-    navigation: Navigation;
     resources: Resource;
+    'site-settings': SiteSetting;
+    navigation: Navigation;
+    'ui-text': UiText;
   };
   globalsSelect: {
-    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
-    'ui-text': UiTextSelect<false> | UiTextSelect<true>;
     home: HomeSelect<false> | HomeSelect<true>;
     about: AboutSelect<false> | AboutSelect<true>;
-    navigation: NavigationSelect<false> | NavigationSelect<true>;
     resources: ResourcesSelect<false> | ResourcesSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    navigation: NavigationSelect<false> | NavigationSelect<true>;
+    'ui-text': UiTextSelect<false> | UiTextSelect<true>;
   };
   locale: 'tr' | 'en';
   widgets: {
@@ -146,55 +146,6 @@ export interface UserAuthOperations {
   };
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  alt: string;
-  /**
-   * Sadece dosya yüklerken uygulanır. Logo seçeneği siyah zeminli beyaz logoyu şeffaf, beyaz bir PNG’ye çevirir. Siyah robot fotoğrafları için kullanma: robotun siyah kısımlarını da siler.
-   */
-  processing?: ('none' | 'png' | 'logo') | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
  * Sitedeki her sayfanın başlığı, giriş metni ve SEO bilgileri buradan yönetilir.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -203,7 +154,7 @@ export interface Media {
 export interface Page {
   id: number;
   /**
-   * Sayfanın adresi (/tr/<slug>). Hazır sayfalar: home, about, robots, awards, sponsors, join, contact, blog, resources, gallery, shop. Başka bir slug yeni bir sayfa oluşturur; menüye eklemek için Menü global'ine /<slug> yaz.
+   * Sayfanın adresi (/tr/<adres>). Hazır sayfalar: home, about, robots, awards, sponsors, join, contact, blog, resources, gallery, shop. Başka bir adres yeni bir sayfa oluşturur; menüye eklemek için Menü'ye /<adres> yaz.
    */
   slug: string;
   /**
@@ -214,13 +165,7 @@ export interface Page {
    * Sayfanın büyük başlığı. Boşsa varsayılan kullanılır.
    */
   heading?: string | null;
-  /**
-   * Giriş metni (Katıl ve İletişim sayfalarında gösterilir).
-   */
   intro?: string | null;
-  /**
-   * Yeni (özel) sayfaların içeriği. Hazır sayfalarda kullanılmaz.
-   */
   body?: {
     root: {
       type: string;
@@ -237,7 +182,7 @@ export interface Page {
     [k: string]: unknown;
   } | null;
   /**
-   * Bu sayfadaki bölümleri göster / gizle. Kapalı bölüm sitede hiç görünmez; içeriği silinmez. Ödül listesinin kendisi Robotlar > (robot) > Awards alanından düzenlenir.
+   * Bu sayfadaki bölümleri göster / gizle. Kapalı bölüm sitede hiç görünmez; içeriği silinmez.
    */
   sections?: {
     homeRobots?: boolean | null;
@@ -265,17 +210,20 @@ export interface Page {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Boş bırakılan alanlar otomatik doldurulur: sayfa başlığı, giriş metni ya da sayfadaki içerikten açıklama, sayfanın ana görseli.
+   */
   seo?: {
     /**
-     * Tarayıcı sekmesi ve arama sonucu başlığı. Boşsa sayfa başlığı kullanılır.
+     * Google ve tarayıcı sekmesi başlığı (≈60 karakter).
      */
     title?: string | null;
     /**
-     * Arama sonucu açıklaması (en fazla ~160 karakter önerilir).
+     * Arama sonucunun altındaki metin (≈155 karakter).
      */
     description?: string | null;
     /**
-     * Paylaşım görseli (1200×630). Boşsa site geneli görsel kullanılır.
+     * WhatsApp, X, LinkedIn önizlemesi (1200×630).
      */
     image?: (number | null) | Media;
     noIndex?: boolean | null;
@@ -285,11 +233,40 @@ export interface Page {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Görselde ne olduğunu bir cümleyle yaz: ekran okuyucular ve Google görsel araması bunu okur.
+   */
+  alt: string;
+  /**
+   * Sadece dosya yüklerken uygulanır. Logo seçeneği siyah zeminli beyaz logoyu şeffaf, beyaz bir PNG’ye çevirir. Siyah robot fotoğrafları için kullanma: robotun siyah kısımlarını da siler.
+   */
+  processing?: ('none' | 'png' | 'logo') | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "robots".
  */
 export interface Robot {
   id: number;
   name: string;
+  /**
+   * Boş bırakılırsa addan otomatik üretilir (adres: /tr/robots/<adres>).
+   */
   slug: string;
   /**
    * Örn. 2026
@@ -356,6 +333,7 @@ export interface Robot {
         id?: string | null;
       }[]
     | null;
+  epaRank?: string | null;
   /**
    * Bu robotun sezon ödülleri
    */
@@ -407,7 +385,24 @@ export interface Robot {
      */
     chiefDelphiTitle?: string | null;
   };
-  epaRank?: string | null;
+  /**
+   * Boş bırakılan alanlar otomatik doldurulur: robot adı ve sezonu, sezon/ödül bilgisinden açıklama, robot fotoğrafı.
+   */
+  seo?: {
+    /**
+     * Google ve tarayıcı sekmesi başlığı (≈60 karakter).
+     */
+    title?: string | null;
+    /**
+     * Arama sonucunun altındaki metin (≈155 karakter).
+     */
+    description?: string | null;
+    /**
+     * WhatsApp, X, LinkedIn önizlemesi (1200×630).
+     */
+    image?: (number | null) | Media;
+    noIndex?: boolean | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -449,11 +444,6 @@ export interface Post {
    */
   title: string;
   /**
-   * Boş bırakılırsa başlıktan otomatik üretilir (adres: /tr/blog/<slug>).
-   */
-  slug: string;
-  date: string;
-  /**
    * Kısa özet: blog listesinde ve paylaşım önizlemesinde (WhatsApp, X, LinkedIn…) görünür.
    */
   excerpt?: string | null;
@@ -480,23 +470,28 @@ export interface Post {
     [k: string]: unknown;
   } | null;
   /**
-   * Boş bırakılırsa her şey otomatik üretilir: başlık, özet/ilk cümleler, kapak görseli.
+   * Boş bırakılan alanlar otomatik doldurulur: yazı başlığı, özet (yoksa ilk cümleler), kapak görseli.
    */
   seo?: {
     /**
-     * Google başlığı (≈60 karakter). Boşsa yazı başlığı.
+     * Google ve tarayıcı sekmesi başlığı (≈60 karakter).
      */
     title?: string | null;
     /**
-     * Google açıklaması (≈155 karakter). Boşsa özet, o da yoksa yazının ilk cümleleri.
+     * Arama sonucunun altındaki metin (≈155 karakter).
      */
     description?: string | null;
     /**
-     * Paylaşım görseli. Boşsa kapak, o da yoksa site görseli.
+     * WhatsApp, X, LinkedIn önizlemesi (1200×630).
      */
     image?: (number | null) | Media;
     noIndex?: boolean | null;
   };
+  /**
+   * Boş bırakılırsa başlıktan otomatik üretilir (adres: /tr/blog/<adres>).
+   */
+  slug: string;
+  date: string;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -553,6 +548,32 @@ export interface ContactMessage {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -575,14 +596,6 @@ export interface PayloadKv {
 export interface PayloadLockedDocument {
   id: number;
   document?:
-    | ({
-        relationTo: 'users';
-        value: number | User;
-      } | null)
-    | ({
-        relationTo: 'media';
-        value: number | Media;
-      } | null)
     | ({
         relationTo: 'pages';
         value: number | Page;
@@ -608,8 +621,16 @@ export interface PayloadLockedDocument {
         value: number | GalleryImage;
       } | null)
     | ({
+        relationTo: 'media';
+        value: number | Media;
+      } | null)
+    | ({
         relationTo: 'contact-messages';
         value: number | ContactMessage;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -652,48 +673,6 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
- */
-export interface UsersSelect<T extends boolean = true> {
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
-    | T
-    | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-      };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
- */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  processing?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -774,6 +753,7 @@ export interface RobotsSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  epaRank?: T;
   awards?:
     | T
     | {
@@ -800,7 +780,14 @@ export interface RobotsSelect<T extends boolean = true> {
         chiefDelphi?: T;
         chiefDelphiTitle?: T;
       };
-  epaRank?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        noIndex?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -824,8 +811,6 @@ export interface SponsorsSelect<T extends boolean = true> {
  */
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
-  slug?: T;
-  date?: T;
   excerpt?: T;
   cover?: T;
   content?: T;
@@ -837,6 +822,8 @@ export interface PostsSelect<T extends boolean = true> {
         image?: T;
         noIndex?: T;
       };
+  slug?: T;
+  date?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -865,6 +852,25 @@ export interface GalleryImagesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  processing?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact-messages_select".
  */
 export interface ContactMessagesSelect<T extends boolean = true> {
@@ -876,6 +882,29 @@ export interface ContactMessagesSelect<T extends boolean = true> {
   status?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -918,28 +947,114 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Ana sayfanın görselleri ve metinleri. Bölümleri açıp kapatmak ve SEO için: Sayfalar → Ana sayfa.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home".
+ */
+export interface Home {
+  id: number;
+  heroImage?: (number | null) | Media;
+  heroTitle: string;
+  heroTag?: string | null;
+  /**
+   * Görselin başlığın arkasına gelen alt kısmının karartma oranı. Başlık okunmuyorsa artır, görsel çok koyuysa azalt.
+   */
+  heroOverlay?: number | null;
+  sideImage?: (number | null) | Media;
+  highlights?:
+    | {
+        year: string;
+        title: string;
+        id?: string | null;
+      }[]
+    | null;
+  pairImages?: (number | Media)[] | null;
+  ctaText?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Hakkımızda sayfasının içeriği. Başlık, bölüm anahtarları ve SEO için: Sayfalar → Hakkımızda.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about".
+ */
+export interface About {
+  id: number;
+  heroImage?: (number | null) | Media;
+  /**
+   * SEO açıklaması boşsa arama sonucunda bu metin kullanılır.
+   */
+  lead?: string | null;
+  paragraphs?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  tagline?: string | null;
+  /**
+   * "Biz kimiz?" bölümünün yanındaki görsel.
+   */
+  whoImage?: (number | null) | Media;
+  stats?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  rankings?:
+    | {
+        year: string;
+        title: string;
+        result?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  pairImages?: (number | Media)[] | null;
+  teams?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Kaynaklar sayfasındaki bağlantılar. Başlık ve SEO için: Sayfalar → Kaynaklar.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources".
+ */
+export interface Resource {
+  id: number;
+  links?:
+    | {
+        label: string;
+        url: string;
+        /**
+         * Bağlantının ne işe yaradığı, tek satır.
+         */
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
 export interface SiteSetting {
   id: number;
   /**
-   * Sekme başlığı ve paylaşımlarda site adı.
+   * Ana sayfanın sekme ve arama başlığı, paylaşımlarda site adı.
    */
   siteName: string;
-  /**
-   * Varsayılan site açıklaması (SEO).
-   */
-  description?: string | null;
-  /**
-   * Varsayılan paylaşım görseli (1200×630).
-   */
-  ogImage?: (number | null) | Media;
-  /**
-   * Alt bilgideki büyük yazı.
-   */
-  footerTitle?: string | null;
-  footerSubtitle?: string | null;
   teamName: string;
   email?: string | null;
   /**
@@ -948,11 +1063,53 @@ export interface SiteSetting {
   forms?: {
     joinUrl?: string | null;
   };
+  /**
+   * Alt bilgideki büyük yazı.
+   */
+  footerTitle?: string | null;
+  footerSubtitle?: string | null;
   socials?:
     | {
         label: string;
         url: string;
         showOnContact?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Kendi açıklaması üretilemeyen sayfalarda arama sonucunda bu görünür.
+   */
+  description?: string | null;
+  /**
+   * 1200×630.
+   */
+  ogImage?: (number | null) | Media;
+  /**
+   * Siteyi Google Search Console ve Bing Webmaster Tools'a eklerken verilen "HTML etiketi" kodunu buraya yapıştır (etiketin tamamı da olur). Sonra oradan sitemap.xml adresini gönder.
+   */
+  verification?: {
+    google?: string | null;
+    bing?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Üst menü ve alt bilgideki sayfa bağlantıları.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation".
+ */
+export interface Navigation {
+  id: number;
+  logo?: (number | null) | Media;
+  links?:
+    | {
+        label: string;
+        /**
+         * Örn. /about (dil öneki otomatik eklenir)
+         */
+        href: string;
         id?: string | null;
       }[]
     | null;
@@ -980,6 +1137,54 @@ export interface UiText {
    */
   apply?: string | null;
   /**
+   * Varsayılan: Menü
+   */
+  menu?: string | null;
+  /**
+   * Varsayılan: Menüyü kapat
+   */
+  closeMenu?: string | null;
+  /**
+   * Varsayılan: İçeriğe geç
+   */
+  skipToContent?: string | null;
+  /**
+   * Varsayılan: yeni sekmede açılır
+   */
+  newTab?: string | null;
+  /**
+   * Varsayılan: Takım
+   */
+  team?: string | null;
+  /**
+   * Varsayılan: İletişim
+   */
+  contact?: string | null;
+  /**
+   * Varsayılan: Kapat
+   */
+  close?: string | null;
+  /**
+   * Varsayılan: Önceki fotoğraf
+   */
+  previous?: string | null;
+  /**
+   * Varsayılan: Sonraki fotoğraf
+   */
+  next?: string | null;
+  /**
+   * Varsayılan: Büyük görüntüle
+   */
+  viewLarge?: string | null;
+  /**
+   * Varsayılan: Sayfa bulunamadı
+   */
+  notFoundTitle?: string | null;
+  /**
+   * Varsayılan: Ana sayfaya dön
+   */
+  notFoundBack?: string | null;
+  /**
    * Varsayılan: Robotlar
    */
   robotsTitle?: string | null;
@@ -988,21 +1193,37 @@ export interface UiText {
    */
   detail?: string | null;
   /**
+   * Varsayılan: Başarılar
+   */
+  achievements?: string | null;
+  /**
    * Varsayılan: Tüm başarılarımız
    */
   allAwards?: string | null;
+  /**
+   * Varsayılan: Sponsorlarımız
+   */
+  sponsors?: string | null;
   /**
    * Varsayılan: Tüm sponsorlarımız
    */
   allSponsors?: string | null;
   /**
-   * Varsayılan: Başarılar
+   * Varsayılan: Off Season Robotları
    */
-  achievements?: string | null;
+  offSeasonRobots?: string | null;
   /**
-   * Varsayılan: Sponsorlarımız
+   * Varsayılan: Ödül adları FIRST'un resmi adlarıdır: Woodie Flowers — mentorluk, Innovation in Control — kontrol mühendisliği, Leadership — takım liderliği.
    */
-  sponsors?: string | null;
+  awardsNote?: string | null;
+  /**
+   * Varsayılan: Robotlar
+   */
+  back?: string | null;
+  /**
+   * Varsayılan: CAD görseli
+   */
+  cadView?: string | null;
   /**
    * Varsayılan: Sezon özeti
    */
@@ -1024,90 +1245,6 @@ export interface UiText {
    */
   playVideo?: string | null;
   /**
-   * Varsayılan: Robotlar
-   */
-  back?: string | null;
-  /**
-   * Varsayılan: Ana sayfaya dön
-   */
-  notFoundBack?: string | null;
-  /**
-   * Varsayılan: Bize ulaş
-   */
-  writeUs?: string | null;
-  /**
-   * Varsayılan: Takımımıza sponsor olmak ister misin?
-   */
-  sponsorCta?: string | null;
-  /**
-   * Varsayılan: Aktif sponsorlarımız
-   */
-  activeSponsors?: string | null;
-  /**
-   * Varsayılan: Geçmiş sponsorlarımız
-   */
-  pastSponsors?: string | null;
-  /**
-   * Varsayılan: Formu aç
-   */
-  openForm?: string | null;
-  /**
-   * Varsayılan: Sezona göre sıralama
-   */
-  rankings?: string | null;
-  /**
-   * Varsayılan: Takımda hangi ekipler çalışıyor?
-   */
-  teams?: string | null;
-  /**
-   * Varsayılan: Biz kimiz?
-   */
-  who?: string | null;
-  /**
-   * Varsayılan: Takım
-   */
-  team?: string | null;
-  /**
-   * Varsayılan: İletişim
-   */
-  contact?: string | null;
-  /**
-   * Varsayılan: Takıma katılmak için başvuru formunu doldur.
-   */
-  joinIntro?: string | null;
-  /**
-   * Varsayılan: Sponsorluk, iş birliği ya da takıma katılmak için yaz.
-   */
-  contactIntro?: string | null;
-  /**
-   * Varsayılan: Sayfa bulunamadı
-   */
-  notFoundTitle?: string | null;
-  /**
-   * Varsayılan: yeni sekmede açılır
-   */
-  newTab?: string | null;
-  /**
-   * Varsayılan: Menü
-   */
-  menu?: string | null;
-  /**
-   * Varsayılan: Menüyü kapat
-   */
-  closeMenu?: string | null;
-  /**
-   * Varsayılan: Büyük görüntüle
-   */
-  viewLarge?: string | null;
-  /**
-   * Varsayılan: adet
-   */
-  unitsSuffix?: string | null;
-  /**
-   * Varsayılan: Tükendi
-   */
-  soldOut?: string | null;
-  /**
    * Varsayılan: Sezon kaynakları
    */
   sources?: string | null;
@@ -1115,6 +1252,10 @@ export interface UiText {
    * Varsayılan: sezonu verileri
    */
   sourceNote?: string | null;
+  /**
+   * Varsayılan: Chief Delphi build thread
+   */
+  buildThread?: string | null;
   /**
    * Varsayılan: Etkinlik
    */
@@ -1136,9 +1277,85 @@ export interface UiText {
    */
   tableOf?: string | null;
   /**
+   * Varsayılan: Playoff maçları
+   */
+  playoffs?: string | null;
+  /**
+   * Varsayılan: Kazandı
+   */
+  won?: string | null;
+  /**
+   * Varsayılan: Kaybetti
+   */
+  lost?: string | null;
+  /**
+   * Varsayılan: Biz kimiz?
+   */
+  who?: string | null;
+  /**
+   * Varsayılan: Takımda hangi ekipler çalışıyor?
+   */
+  teams?: string | null;
+  /**
+   * Varsayılan: Sezona göre sıralama
+   */
+  rankings?: string | null;
+  /**
+   * Varsayılan: Aktif sponsorlarımız
+   */
+  activeSponsors?: string | null;
+  /**
+   * Varsayılan: Geçmiş sponsorlarımız
+   */
+  pastSponsors?: string | null;
+  /**
+   * Varsayılan: Overcharge'in rakamları
+   */
+  sponsorStats?: string | null;
+  /**
+   * Varsayılan: Takımımıza sponsor olmak ister misin?
+   */
+  sponsorCta?: string | null;
+  /**
+   * Varsayılan: Bize ulaş
+   */
+  writeUs?: string | null;
+  /**
+   * Varsayılan: adet
+   */
+  unitsSuffix?: string | null;
+  /**
+   * Varsayılan: Tükendi
+   */
+  soldOut?: string | null;
+  /**
    * Varsayılan: Şu anda mağazada ürün yok.
    */
   noProducts?: string | null;
+  /**
+   * Varsayılan: Sipariş ve duyurular için bize ulaş.
+   */
+  orderNote?: string | null;
+  /**
+   * Varsayılan: Takıma katılmak için başvuru formunu doldur.
+   */
+  joinIntro?: string | null;
+  /**
+   * Varsayılan: Bu sezonun başvuruları kapandı. Soruların için bize yazabilirsin.
+   */
+  joinClosed?: string | null;
+  /**
+   * Varsayılan: Formu aç
+   */
+  openForm?: string | null;
+  /**
+   * Varsayılan: Google Forms'ta açılır · yeni sekme
+   */
+  formHint?: string | null;
+  /**
+   * Varsayılan: Sponsorluk, iş birliği ya da takıma katılmak için yaz.
+   */
+  contactIntro?: string | null;
   /**
    * Varsayılan: Ad soyad
    */
@@ -1151,22 +1368,6 @@ export interface UiText {
    * Varsayılan: Konu
    */
   formTopic?: string | null;
-  /**
-   * Varsayılan: Sponsorluk
-   */
-  topicSponsor?: string | null;
-  /**
-   * Varsayılan: İş birliği
-   */
-  topicCollab?: string | null;
-  /**
-   * Varsayılan: Takıma katılım
-   */
-  topicJoin?: string | null;
-  /**
-   * Varsayılan: Diğer
-   */
-  topicOther?: string | null;
   /**
    * Varsayılan: Mesajın
    */
@@ -1188,6 +1389,22 @@ export interface UiText {
    */
   formSuccessText?: string | null;
   /**
+   * Varsayılan: Sponsorluk
+   */
+  topicSponsor?: string | null;
+  /**
+   * Varsayılan: İş birliği
+   */
+  topicCollab?: string | null;
+  /**
+   * Varsayılan: Takıma katılım
+   */
+  topicJoin?: string | null;
+  /**
+   * Varsayılan: Diğer
+   */
+  topicOther?: string | null;
+  /**
    * Varsayılan: Adını yaz (en az 2 karakter).
    */
   errName?: string | null;
@@ -1203,302 +1420,8 @@ export interface UiText {
    * Varsayılan: Mesaj gönderilemedi. Biraz sonra tekrar dene.
    */
   errGeneric?: string | null;
-  /**
-   * Varsayılan: Kapat
-   */
-  close?: string | null;
-  /**
-   * Varsayılan: Önceki fotoğraf
-   */
-  previous?: string | null;
-  /**
-   * Varsayılan: Sonraki fotoğraf
-   */
-  next?: string | null;
-  /**
-   * Varsayılan: İçeriğe geç
-   */
-  skipToContent?: string | null;
-  /**
-   * Varsayılan: Başvurular şu anda kapalı. Soruların için bize yazabilirsin.
-   */
-  joinClosed?: string | null;
-  /**
-   * Varsayılan: Google Forms'ta açılır · yeni sekme
-   */
-  formHint?: string | null;
-  /**
-   * Varsayılan: Sipariş ve duyurular için bize ulaş.
-   */
-  orderNote?: string | null;
-  /**
-   * Varsayılan: Chief Delphi build thread
-   */
-  buildThread?: string | null;
-  /**
-   * Varsayılan: Ödül adları FIRST'un resmi adlarıdır: Woodie Flowers — mentorluk, Innovation in Control — kontrol mühendisliği, Leadership — takım liderliği.
-   */
-  awardsNote?: string | null;
-  /**
-   * Varsayılan: Overcharge'in rakamları
-   */
-  sponsorStats?: string | null;
-  /**
-   * Varsayılan: CAD görseli
-   */
-  cadView?: string | null;
-  /**
-   * Varsayılan: Off Season Robotları
-   */
-  offSeasonRobots?: string | null;
-  /**
-   * Varsayılan: Playoff maçları
-   */
-  playoffs?: string | null;
-  /**
-   * Varsayılan: Kazandı
-   */
-  won?: string | null;
-  /**
-   * Varsayılan: Kaybetti
-   */
-  lost?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "home".
- */
-export interface Home {
-  id: number;
-  heroImage?: (number | null) | Media;
-  heroTitle: string;
-  heroTag?: string | null;
-  /**
-   * Görselin başlığın arkasına gelen alt kısmının karartma oranı. Başlık okunmuyorsa artır, görsel çok koyuysa azalt.
-   */
-  heroOverlay?: number | null;
-  /**
-   * Başarılar yanındaki görsel
-   */
-  sideImage?: (number | null) | Media;
-  pairImages?: (number | Media)[] | null;
-  /**
-   * Ana sayfa "Başarılar" listesi
-   */
-  highlights?:
-    | {
-        year: string;
-        title: string;
-        id?: string | null;
-      }[]
-    | null;
-  ctaText?: string | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "about".
- */
-export interface About {
-  id: number;
-  heroImage?: (number | null) | Media;
-  /**
-   * "Biz kimiz?" bölümünün yanındaki görsel.
-   */
-  whoImage?: (number | null) | Media;
-  lead?: string | null;
-  paragraphs?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  tagline?: string | null;
-  stats?:
-    | {
-        value: string;
-        label: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Sezona göre sıralama
-   */
-  rankings?:
-    | {
-        year: string;
-        title: string;
-        result?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  pairImages?: (number | Media)[] | null;
-  /**
-   * Takımdaki ekipler
-   */
-  teams?:
-    | {
-        name: string;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "navigation".
- */
-export interface Navigation {
-  id: number;
-  logo?: (number | null) | Media;
-  links?:
-    | {
-        label: string;
-        /**
-         * Örn. /about (dil öneki otomatik eklenir)
-         */
-        href: string;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "resources".
- */
-export interface Resource {
-  id: number;
-  links?:
-    | {
-        label: string;
-        url: string;
-        /**
-         * Bağlantının ne işe yaradığı, tek satır.
-         */
-        description?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "site-settings_select".
- */
-export interface SiteSettingsSelect<T extends boolean = true> {
-  siteName?: T;
-  description?: T;
-  ogImage?: T;
-  footerTitle?: T;
-  footerSubtitle?: T;
-  teamName?: T;
-  email?: T;
-  forms?:
-    | T
-    | {
-        joinUrl?: T;
-      };
-  socials?:
-    | T
-    | {
-        label?: T;
-        url?: T;
-        showOnContact?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ui-text_select".
- */
-export interface UiTextSelect<T extends boolean = true> {
-  join?: T;
-  joinTeam?: T;
-  apply?: T;
-  robotsTitle?: T;
-  detail?: T;
-  allAwards?: T;
-  allSponsors?: T;
-  achievements?: T;
-  sponsors?: T;
-  seasonSummary?: T;
-  seasonAwards?: T;
-  highlights?: T;
-  videosLabel?: T;
-  playVideo?: T;
-  back?: T;
-  notFoundBack?: T;
-  writeUs?: T;
-  sponsorCta?: T;
-  activeSponsors?: T;
-  pastSponsors?: T;
-  openForm?: T;
-  rankings?: T;
-  teams?: T;
-  who?: T;
-  team?: T;
-  contact?: T;
-  joinIntro?: T;
-  contactIntro?: T;
-  notFoundTitle?: T;
-  newTab?: T;
-  menu?: T;
-  closeMenu?: T;
-  viewLarge?: T;
-  unitsSuffix?: T;
-  soldOut?: T;
-  sources?: T;
-  sourceNote?: T;
-  tableEvent?: T;
-  tableRank?: T;
-  tableRecord?: T;
-  tableTotal?: T;
-  tableOf?: T;
-  noProducts?: T;
-  formName?: T;
-  formEmail?: T;
-  formTopic?: T;
-  topicSponsor?: T;
-  topicCollab?: T;
-  topicJoin?: T;
-  topicOther?: T;
-  formMessage?: T;
-  formSend?: T;
-  formSending?: T;
-  formSuccessTitle?: T;
-  formSuccessText?: T;
-  errName?: T;
-  errEmail?: T;
-  errMessage?: T;
-  errGeneric?: T;
-  close?: T;
-  previous?: T;
-  next?: T;
-  skipToContent?: T;
-  joinClosed?: T;
-  formHint?: T;
-  orderNote?: T;
-  buildThread?: T;
-  awardsNote?: T;
-  sponsorStats?: T;
-  cadView?: T;
-  offSeasonRobots?: T;
-  playoffs?: T;
-  won?: T;
-  lost?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1510,7 +1433,6 @@ export interface HomeSelect<T extends boolean = true> {
   heroTag?: T;
   heroOverlay?: T;
   sideImage?: T;
-  pairImages?: T;
   highlights?:
     | T
     | {
@@ -1518,6 +1440,7 @@ export interface HomeSelect<T extends boolean = true> {
         title?: T;
         id?: T;
       };
+  pairImages?: T;
   ctaText?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1529,7 +1452,6 @@ export interface HomeSelect<T extends boolean = true> {
  */
 export interface AboutSelect<T extends boolean = true> {
   heroImage?: T;
-  whoImage?: T;
   lead?: T;
   paragraphs?:
     | T
@@ -1538,6 +1460,7 @@ export interface AboutSelect<T extends boolean = true> {
         id?: T;
       };
   tagline?: T;
+  whoImage?: T;
   stats?:
     | T
     | {
@@ -1566,6 +1489,58 @@ export interface AboutSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources_select".
+ */
+export interface ResourcesSelect<T extends boolean = true> {
+  links?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        description?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  siteName?: T;
+  teamName?: T;
+  email?: T;
+  forms?:
+    | T
+    | {
+        joinUrl?: T;
+      };
+  footerTitle?: T;
+  footerSubtitle?: T;
+  socials?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        showOnContact?: T;
+        id?: T;
+      };
+  description?: T;
+  ogImage?: T;
+  verification?:
+    | T
+    | {
+        google?: T;
+        bing?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "navigation_select".
  */
 export interface NavigationSelect<T extends boolean = true> {
@@ -1583,17 +1558,83 @@ export interface NavigationSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "resources_select".
+ * via the `definition` "ui-text_select".
  */
-export interface ResourcesSelect<T extends boolean = true> {
-  links?:
-    | T
-    | {
-        label?: T;
-        url?: T;
-        description?: T;
-        id?: T;
-      };
+export interface UiTextSelect<T extends boolean = true> {
+  join?: T;
+  joinTeam?: T;
+  apply?: T;
+  menu?: T;
+  closeMenu?: T;
+  skipToContent?: T;
+  newTab?: T;
+  team?: T;
+  contact?: T;
+  close?: T;
+  previous?: T;
+  next?: T;
+  viewLarge?: T;
+  notFoundTitle?: T;
+  notFoundBack?: T;
+  robotsTitle?: T;
+  detail?: T;
+  achievements?: T;
+  allAwards?: T;
+  sponsors?: T;
+  allSponsors?: T;
+  offSeasonRobots?: T;
+  awardsNote?: T;
+  back?: T;
+  cadView?: T;
+  seasonSummary?: T;
+  seasonAwards?: T;
+  highlights?: T;
+  videosLabel?: T;
+  playVideo?: T;
+  sources?: T;
+  sourceNote?: T;
+  buildThread?: T;
+  tableEvent?: T;
+  tableRank?: T;
+  tableRecord?: T;
+  tableTotal?: T;
+  tableOf?: T;
+  playoffs?: T;
+  won?: T;
+  lost?: T;
+  who?: T;
+  teams?: T;
+  rankings?: T;
+  activeSponsors?: T;
+  pastSponsors?: T;
+  sponsorStats?: T;
+  sponsorCta?: T;
+  writeUs?: T;
+  unitsSuffix?: T;
+  soldOut?: T;
+  noProducts?: T;
+  orderNote?: T;
+  joinIntro?: T;
+  joinClosed?: T;
+  openForm?: T;
+  formHint?: T;
+  contactIntro?: T;
+  formName?: T;
+  formEmail?: T;
+  formTopic?: T;
+  formMessage?: T;
+  formSend?: T;
+  formSending?: T;
+  formSuccessTitle?: T;
+  formSuccessText?: T;
+  topicSponsor?: T;
+  topicCollab?: T;
+  topicJoin?: T;
+  topicOther?: T;
+  errName?: T;
+  errEmail?: T;
+  errMessage?: T;
+  errGeneric?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

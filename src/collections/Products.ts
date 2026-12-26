@@ -3,7 +3,7 @@ import type { CollectionConfig } from 'payload'
 export const Products: CollectionConfig = {
   slug: 'products',
   labels: { singular: 'Ürün', plural: 'Mağaza ürünleri' },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'quantity', 'createdAt'] },
+  admin: { group: 'İçerik', useAsTitle: 'name', defaultColumns: ['name', 'quantity', 'createdAt'] },
   access: { read: () => true },
   defaultSort: '-createdAt', // newest product first
   fields: [

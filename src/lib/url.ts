@@ -1,3 +1,5 @@
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.frc9483.com').replace(/\/$/, '')
+
 /** Panel-entered web address -> safe absolute http(s) URL, or undefined (blank / not a web address). */
 export function webUrl(raw: string | null | undefined): string | undefined {
   const v = raw?.trim()

@@ -7,6 +7,7 @@ export const ContactMessages: CollectionConfig = {
   slug: 'contact-messages',
   labels: { singular: 'Mesaj', plural: 'Gelen mesajlar' },
   admin: {
+    group: 'Gelen kutusu',
     useAsTitle: 'name',
     defaultColumns: ['name', 'email', 'topic', 'status', 'createdAt'],
     description: 'İletişim formundan gelen mesajlar.',
@@ -29,10 +30,11 @@ export const ContactMessages: CollectionConfig = {
     ],
   },
   fields: [
-    { name: 'name', type: 'text', required: true, admin: { readOnly: true } },
-    { name: 'email', type: 'email', required: true, admin: { readOnly: true } },
+    { name: 'name', type: 'text', label: 'Ad soyad', required: true, admin: { readOnly: true } },
+    { name: 'email', type: 'email', label: 'E-posta', required: true, admin: { readOnly: true } },
     {
       name: 'topic',
+      label: 'Konu',
       type: 'select',
       options: [
         { label: 'Sponsorluk', value: 'sponsorship' },
@@ -42,10 +44,11 @@ export const ContactMessages: CollectionConfig = {
       ],
       admin: { readOnly: true },
     },
-    { name: 'message', type: 'textarea', required: true, admin: { readOnly: true } },
-    { name: 'locale', type: 'text', admin: { readOnly: true, description: 'Formun gönderildiği site dili.' } },
+    { name: 'message', type: 'textarea', label: 'Mesaj', required: true, admin: { readOnly: true } },
+    { name: 'locale', type: 'text', label: 'Dil', admin: { readOnly: true, description: 'Formun gönderildiği site dili.' } },
     {
       name: 'status',
+      label: 'Durum',
       type: 'select',
       defaultValue: 'new',
       options: [

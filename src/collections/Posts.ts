@@ -1,43 +1,46 @@
 import type { CollectionConfig } from 'payload'
 
+import { seoField } from '@/fields/seo'
+import { previewOf } from '@/lib/admin-preview'
 import { slugify } from '@/lib/text'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'date', '_status'] },
+  labels: { singular: 'Blog yazısı', plural: 'Blog yazıları' },
+  admin: { group: 'İçerik', useAsTitle: 'title', defaultColumns: ['title', 'date', '_status'], preview: previewOf('posts') },
   access: {
     read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),
   },
   defaultSort: '-date',
   versions: { drafts: true },
   fields: [
-    { name: 'title', type: 'text', required: true, localized: true, admin: { description: 'Dil sekmesine göre ayrı yazılır: önce Türkçeyi, sonra sağ üstten English sekmesine geçip çeviriyi gir. English boş kalırsa sitenin İngilizce sayfasında Türkçe metin gösterilir.' } },
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Yazı',
+          fields: [
+            { name: 'title', type: 'text', required: true, localized: true, label: 'Başlık', admin: { description: 'Dil sekmesine göre ayrı yazılır: önce Türkçeyi, sonra sağ üstten English sekmesine geçip çeviriyi gir. English boş kalırsa sitenin İngilizce sayfasında Türkçe metin gösterilir.' } },
+            { name: 'excerpt', type: 'textarea', localized: true, maxLength: 200, label: 'Özet', admin: { description: 'Kısa özet: blog listesinde ve paylaşım önizlemesinde (WhatsApp, X, LinkedIn…) görünür.' } },
+            { name: 'cover', type: 'upload', relationTo: 'media', label: 'Kapak görseli', admin: { description: 'Paylaşım önizlemesinde görünen görsel de budur.' } },
+            { name: 'content', type: 'richText', localized: true, label: 'Metin', admin: { description: 'Her dil ayrı yazılır (English sekmesi). Çeviri otomatik yapılmaz; boşsa Türkçe metin gösterilir.' } },
+          ],
+        },
+        { label: 'SEO', fields: [seoField('yazı başlığı, özet (yoksa ilk cümleler), kapak görseli.')] },
+      ],
+    },
     {
       name: 'slug',
       type: 'text',
       required: true,
       unique: true,
       index: true,
-      admin: { description: 'Boş bırakılırsa başlıktan otomatik üretilir (adres: /tr/blog/<slug>).' },
+      label: 'Adres',
+      admin: { position: 'sidebar', description: 'Boş bırakılırsa başlıktan otomatik üretilir (adres: /tr/blog/<adres>).' },
       hooks: {
         beforeValidate: [({ value, data }) => (value ? slugify(String(value)) : slugify(String(data?.title ?? '')))],
       },
     },
-    { name: 'date', type: 'date', required: true, defaultValue: () => new Date().toISOString() },
-    { name: 'excerpt', type: 'textarea', localized: true, maxLength: 200, admin: { description: 'Kısa özet: blog listesinde ve paylaşım önizlemesinde (WhatsApp, X, LinkedIn…) görünür.' } },
-    { name: 'cover', type: 'upload', relationTo: 'media', admin: { description: 'Paylaşım önizlemesinde görünen görsel de budur.' } },
-    { name: 'content', type: 'richText', localized: true, admin: { description: 'Her dil ayrı yazılır (English sekmesi). Çeviri otomatik yapılmaz; boşsa Türkçe metin gösterilir.' } },
-    {
-      name: 'seo',
-      type: 'group',
-      label: 'SEO (isteğe bağlı)',
-      admin: { description: 'Boş bırakılırsa her şey otomatik üretilir: başlık, özet/ilk cümleler, kapak görseli.' },
-      fields: [
-        { name: 'title', type: 'text', localized: true, admin: { description: 'Google başlığı (≈60 karakter). Boşsa yazı başlığı.' } },
-        { name: 'description', type: 'textarea', localized: true, maxLength: 200, admin: { description: 'Google açıklaması (≈155 karakter). Boşsa özet, o da yoksa yazının ilk cümleleri.' } },
-        { name: 'image', type: 'upload', relationTo: 'media', admin: { description: 'Paylaşım görseli. Boşsa kapak, o da yoksa site görseli.' } },
-        { name: 'noIndex', type: 'checkbox', defaultValue: false, label: 'Arama motorlarından gizle' },
-      ],
-    },
+    { name: 'date', type: 'date', required: true, label: 'Yayın tarihi', defaultValue: () => new Date().toISOString(), admin: { position: 'sidebar' } },
   ],
 }

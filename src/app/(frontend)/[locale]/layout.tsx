@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { Analytics } from '@vercel/analytics/next'
 
+import { JsonLd } from '@/components/site/JsonLd'
 import { SiteFooter } from '@/components/site/SiteFooter'
 import { SiteNav } from '@/components/site/SiteNav'
 import { isLocale, locales } from '@/i18n/config'
@@ -32,8 +33,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: { default: s.siteName, template: '%s · FRC#9483' },
     description: s.description ?? undefined,
     applicationName: s.siteName,
+    verification: {
+      google: token(s.verification?.google),
+      other: token(s.verification?.bing) ? { 'msvalidate.01': token(s.verification?.bing)! } : undefined,
+    },
   }
 }
+
+/** The panel accepts the bare code or the whole <meta …> tag the search console shows. */
+const token = (v: string | null | undefined) => v?.match(/content=["']([^"']+)/)?.[1] ?? (v?.trim() || undefined)
 
 export default async function LocaleLayout({
   children,
@@ -45,19 +53,24 @@ export default async function LocaleLayout({
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const [s, d] = await Promise.all([global('site-settings', locale), getT(locale)])
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'SportsTeam',
-    name: s.siteName,
-    sport: 'FIRST Robotics Competition',
-    url: `${SITE_URL}/${locale}`,
-    email: s.email ?? undefined,
-    sameAs: s.socials?.map((x) => x.url),
-  }
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'SportsTeam',
+      name: s.siteName,
+      alternateName: [s.teamName, 'FRC 9483'],
+      sport: 'FIRST Robotics Competition',
+      url: `${SITE_URL}/${locale}`,
+      logo: `${SITE_URL}/apple-icon.png`,
+      email: s.email ?? undefined,
+      sameAs: s.socials?.map((x) => x.url),
+    },
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: s.siteName, url: `${SITE_URL}/${locale}`, inLanguage: locale },
+  ]
   return (
     <html lang={locale} className={`${anta.variable} ${a4speed.variable}`}>
       <body className="flex min-h-dvh flex-col">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+        <JsonLd data={jsonLd} />
         <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:px-4 focus:py-3 focus:text-black">{d.skipToContent}</a>
         <SiteNav locale={locale} />
         <main id="content" className="grow">{children}</main>
