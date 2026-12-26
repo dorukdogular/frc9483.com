@@ -25,6 +25,8 @@ async function readWholeUpload(file: UploadedFile, req: PayloadRequest): Promise
 
 export const Media: CollectionConfig = {
   slug: 'media',
+  labels: { singular: 'Görsel', plural: 'Görsel kütüphanesi' },
+  admin: { group: 'İçerik' },
   access: {
     read: () => true,
   },
@@ -62,6 +64,8 @@ export const Media: CollectionConfig = {
     {
       name: 'alt',
       type: 'text',
+      label: 'Görselin açıklaması (alt metin)',
+      admin: { description: 'Görselde ne olduğunu bir cümleyle yaz: ekran okuyucular ve Google görsel araması bunu okur.' },
       required: true,
       localized: true,
     },

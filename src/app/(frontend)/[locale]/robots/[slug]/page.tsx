@@ -3,11 +3,13 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { notFound } from 'next/navigation'
 
 import { AwardBanners } from '@/components/site/AwardBanners'
+import { breadcrumbs, JsonLd } from '@/components/site/JsonLd'
 import { Pic } from '@/components/site/Pic'
 import { SeasonTable, hasStats } from '@/components/site/SeasonTable'
 import { VideoStrip } from '@/components/site/VideoStrip'
 import { isLocale, locales } from '@/i18n/config'
-import { getT, list } from '@/lib/payload'
+import { robotSeo } from '@/lib/auto-seo'
+import { getPage, getT, global, list } from '@/lib/payload'
 import { buildMetadata } from '@/lib/seo'
 import { wordmarkClass } from '@/lib/text'
 import { youtubeId } from '@/lib/youtube'
@@ -23,10 +25,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   if (!isLocale(locale)) return {}
   const [r] = await list('robots', locale, { where: { slug: { equals: slug } }, limit: 1 })
   if (!r) return {}
+  const auto = robotSeo(r, locale)
   return buildMetadata(locale, {
-    title: `${r.name} · ${r.season}`,
-    description: r.awards?.map((a) => `${a.event}: ${a.title}`).join(', '),
-    image: r.image,
+    title: r.seo?.title || auto.title,
+    description: r.seo?.description || auto.description,
+    image: r.seo?.image || auto.image,
+    noIndex: r.seo?.noIndex ?? false,
     path: (l) => `/${l}/robots/${slug}`,
   })
 }
@@ -36,7 +40,7 @@ export default async function RobotPage({ params }: { params: Promise<{ locale: 
   if (!isLocale(l)) notFound()
   const [r] = await list('robots', l, { where: { slug: { equals: slug } }, limit: 1 })
   if (!r) notFound()
-  const d = await getT(l)
+  const [d, robotsPage, site] = await Promise.all([getT(l), getPage('robots', l), global('site-settings', l)])
   // Season robots fall back to the official season pages; off-season robots have none, so they show only the links filled in the panel.
   const auto = (url: string) => (r.offSeason ? undefined : url)
   const season = [
@@ -61,6 +65,7 @@ export default async function RobotPage({ params }: { params: Promise<{ locale: 
   const hasAwards = (r.awards?.length ?? 0) > 0
   return (
     <>
+      <JsonLd data={breadcrumbs([[site.siteName, `/${l}`], [robotsPage.heading, `/${l}/robots`], [r.name, `/${l}/robots/${slug}`]])} />
       <section className="wrap flex flex-col gap-10 py-12">
         <Link href={`/${l}/robots`} className="inline-flex min-h-11 items-center self-start text-sm text-soft hover:text-white"><ArrowLeft aria-hidden className="size-4" /> {d.back}</Link>
         <div className="flex flex-col gap-4">

@@ -2,7 +2,8 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
-import { pageHeadingDefaults, uiDefaults, uiKeys, type Locale, type PageSlug } from '@/i18n/config'
+import { uiDefaults, uiKeys, type Locale } from '@/i18n/config'
+import { pageHeading } from '@/lib/auto-seo'
 import type { SectionKey } from '@/lib/sections'
 import type { Media } from '@/payload-types'
 
@@ -49,7 +50,7 @@ export const getPage = cache(async (slug: string, locale: Locale) => {
   const doc = res.docs[0]
   return {
     exists: Boolean(doc),
-    heading: doc?.heading || doc?.title || pageHeadingDefaults[locale][slug as PageSlug] || slug,
+    heading: pageHeading(slug, locale, doc),
     intro: doc?.intro ?? undefined,
     body: doc?.body,
     seo: doc?.seo,

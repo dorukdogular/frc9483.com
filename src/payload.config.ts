@@ -22,6 +22,7 @@ import { Home } from './globals/Home'
 import { Navigation } from './globals/Navigation'
 import { Resources } from './globals/Resources'
 import { withGlobalRevalidation, withRevalidation } from './lib/revalidate'
+import { seoPreviewEndpoint } from './lib/seo-preview-endpoint'
 import { siteConfigEndpoints } from './lib/site-config-endpoints'
 import { SiteSettings } from './globals/SiteSettings'
 import { UiText } from './globals/UiText'
@@ -43,15 +44,16 @@ export default buildConfig({
     importMap: {
       baseDir: dirname,
     },
-    components: { beforeDashboard: ['/components/admin/SiteConfigPanel#SiteConfigPanel'] },
+    components: { beforeDashboard: ['/components/admin/SitePages#SitePages', '/components/admin/SiteConfigPanel#SiteConfigPanel'] },
   },
-  endpoints: siteConfigEndpoints,
+  endpoints: [...siteConfigEndpoints, seoPreviewEndpoint],
+  // this order is the order of the groups in the admin menu: pages first, settings last
   collections: [
-    Users,
-    ...[Media, Pages, Robots, Sponsors, Posts, Products, GalleryImages].map(withRevalidation),
+    ...[Pages, Robots, Sponsors, Posts, Products, GalleryImages, Media].map(withRevalidation),
     ContactMessages,
+    Users,
   ],
-  globals: [SiteSettings, UiText, Home, About, Navigation, Resources].map(withGlobalRevalidation),
+  globals: [Home, About, Resources, SiteSettings, Navigation, UiText].map(withGlobalRevalidation),
   editor: lexicalEditor(),
   plugins: [
     // Uploads go to Vercel Blob in production (Vercel's disk is read-only); locally they stay in /media.
